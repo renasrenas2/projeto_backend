@@ -1,40 +1,43 @@
-import sqlite3
+from database import conectar_banco, criar_tabelas
 
-conexao = sqlite3.connect("biblioteca.db")
-conexao.execute("PRAGMA foreign_keys = ON")
+criar_tabelas()
+conexao = conectar_banco()
 
-try:
-    cursor = conexao.cursor()
-        
-    conexao.execute("""
-        CREATE TABLE IF NOT EXISTS autores (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        nome TEXT NOT NULL, 
-        nacionalidade TEXT NOT NULL
-    )
-    """)
-        
-    conexao.execute("""
-        CREATE TABLE IF NOT EXISTS livros (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        titulo TEXT NOT NULL,
-        ano TEXT NOT NULL,
-        autorid INTEGER NOT NULL,
-        FOREIGN KEY (autorid) 
-        REFERENCES autores(id)
-    )
-    """)
-
-    autores = [
+autores = [
         ("Machado de Assis", "Brasileira"),
-        ("", ""),
-        ("", ""),
+        ("Ana Furtado", "Brasileira"),
+        ("MC do Poze", "Brasileira"),
     ]
 
-    conexao.commit()
+for nome, nacionalidade in autores:
+    conexao.execute("""
+        INSERT INTO autores (nome, nacionalidade)
+        SELECT ?, ? 
+        WHERE NOT EXISTS (
+            SELECT 1 FROM autores WHERE nome = ?
+            )
+    """, (nome, nacionalidade, nome))
 
-except Exception as erro:
-    conexao.rollback()
+conexao.commit()
 
-finally:
-    conexao.close()
+livros = [
+    ("As andorinhas", 1899, "Machado de Assis"),
+    ("Caverna do Dragão", 1500, "Ana Furtado"),
+    ("Como sobreviver", 1200, "MC do Poze"),
+]
+
+for titulo, ano, autor in livros:
+    conexao.execute("""
+        INSERT INTO livros (titulo, ano, autorid)
+        SELECT ?, ? , id
+        FROM autores 
+        WHERE nome = ?
+        AND NOT EXISTS (
+            SELECT 1 FROM livros WHERE titulo = ?
+            )
+    """, (titulo, ano, autor, titulo))
+
+conexao.commit()
+conexao.close()
+
+print("Banco de Dados aberto com sucesso!!!")

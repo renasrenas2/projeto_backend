@@ -1,4 +1,4 @@
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify, abort
 from database import conectar_banco
 
 livros_bp = Blueprint("livros", __name__)
@@ -10,7 +10,12 @@ def listar_livros():
 
     livros = conexao.execute(
         """
-        SELECT livros.id, livros.titulo, livros.ano, livros.autorid, autores.nome AS autor,
+        SELECT
+        livros.id,
+        livros.titulo,
+        livros.ano,
+        livros.autorid,
+        autores.nome AS autor,
         autores.nacionalidade
         FROM livros
         JOIN autores
@@ -31,3 +36,23 @@ def listar_livros():
         })
     
     return jsonify(resultado)
+
+@livros_bp.route("/livros/<int:id>", methods=["GET"]) 
+def buscarlivros(id):
+    
+    conexao = conectar_banco()
+    livro = conexao.execute( 
+        "SELECT * from livros where id = ?", (id,)
+    ).fetchone()
+
+    if livro is None:
+        abort(404)
+
+    return jsonify({
+        "id": livro["id"],
+        "titulo": livro["titulo"],
+        "ano": livro["ano"]
+    }), 200
+
+    
+        

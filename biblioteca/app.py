@@ -8,6 +8,14 @@ app = Flask(__name__)
 app.register_blueprint(autores_bp)
 app.register_blueprint(livros_bp)
 
+@app.errorhandler(404)
+def erroderota(erro):
+    return jsonify({
+        "erro": True,
+        "Aviso": "Rota não encontrada",
+        "Status": 404
+    }), 404
+
 @app.route("/", methods=["GET"]) 
 def inicio():
 

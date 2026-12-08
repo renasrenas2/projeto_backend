@@ -32,7 +32,7 @@ projeto_backend/
     ├── API.py                # API de livros em memória (lista) com CRUD
     ├── API_SQL.py            # mesma API, agora com banco SQLite
     ├── API2_0.py             # API 2.0: autores + livros, relacionamento e buscas
-    └── APIAuCat.py           # CRUD completo de autores e livros (exemplo do professor)
+    └── APIAuCat.py           # CRUD completo de autores e livros 
 ```
 
 ---

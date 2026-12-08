@@ -1,0 +1,17 @@
+# Ambiente virtual
+venv/
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+
+# Variáveis de ambiente
+.env
+
+# Bancos SQLite (são recriados rodando banco.py)
+*.db
+
+# Editor / sistema
+.vscode/
+.DS_Store

@@ -53,6 +53,3 @@ def buscarlivros(id):
         "titulo": livro["titulo"],
         "ano": livro["ano"]
     }), 200
-
-    
-        

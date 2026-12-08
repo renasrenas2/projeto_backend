@@ -6,7 +6,7 @@ app = Flask(__name__)
 def start():
     return jsonify({
         "biblioteca": "API",
-        "versao": "1.0" 
+        "versao": "1.0"
     })
 
 livros = [
@@ -28,16 +28,16 @@ livros = [
 ]
 
 @app.route("/livros", methods=["GET"])
-def buscar():
+def listar():
     return jsonify(livros)
 
-@app.route("/livros/<int:id>", methods={"GET"})
+@app.route("/livros/<int:id>", methods=["GET"])
 def buscar(id):
-    
+
     for livro in livros:
         if livro["id"] == id:
             return jsonify(livro)
-        
+
     return jsonify({
         "Erro": "Livro nao encontrado"
     })
@@ -54,7 +54,7 @@ def cadastrar():
         "Livro": dados
     })
 
-@app.route("/livros", methods=["POST"])
+@app.route("/livros/<int:id>", methods=["PUT"])
 def atualizar(id):
 
     dados = request.get_json()
@@ -69,12 +69,12 @@ def atualizar(id):
                 "Aviso": "Livro atualizado com sucesso",
                 "Livro": livro
             })
-    
+
     return jsonify({
         "Erro": "Livro nao encontrado"
     })
 
-@app.route("/livros", methods=["DELETE"])
+@app.route("/livros/<int:id>", methods=["DELETE"])
 def exclusao(id):
 
     for livro in livros:
@@ -85,7 +85,7 @@ def exclusao(id):
             return jsonify({
                 "Aviso": "Livro deletado com sucesso!!"
             })
-    
+
     return jsonify({
         "Erro": "Livro nao encontrado"
     })
